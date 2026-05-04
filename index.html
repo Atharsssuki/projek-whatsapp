@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Clone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="avatar-placeholder" style="cursor:pointer">I</div>
+      <div class="header-icons">
+        <!-- Komunitas -->
+        <button class="icon-btn" title="Komunitas">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15v-4H7l5-8v4h4l-5 8z"/></svg>
+        </button>
+        <!-- Status -->
+        <button class="icon-btn" title="Status">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+        </button>
+        <!-- Obrolan baru -->
+        <button class="icon-btn" title="Obrolan baru">
+          <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12zM12 15l1.57-3.43L17 10l-3.43-1.57L12 5 10.43 8.43 7 10l3.43 1.57z"/></svg>
+        </button>
+        <!-- Menu -->
+        <button class="icon-btn" title="Menu">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <div class="search-inner">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" placeholder="Cari atau mulai obrolan baru" id="searchInput" oninput="filterChats(this.value)" />
+      </div>
+    </div>
+
+    <div class="chat-list" id="chatList">
+      <!-- diisi JS -->
+    </div>
+  </div>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea">
+    <div class="empty-state" id="emptyState">
+      <div class="wa-logo">💬</div>
+      <h2>WhatsApp Web</h2>
+      <p>Kirim dan terima pesan tanpa menyimpan ponsel Anda di dekat Anda.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const contacts = [
+  {
+    id: 1,
+    name: "Kang Galon Komplek",
+    avatar: null,
+    initials: "KG",
+    color: "#1f7a55",
+    preview: "galonnyo om 🤏🤏",
+    time: "14:30",
+    unread: 1,
+    online: false,
+    messages: [
+      { out: false, text: "Halo om, galonnyo mau dipesan?", time: "14:25" },
+      { out: true, text: "Iya kang, 2 galon ya", time: "14:27" },
+      { out: false, text: "galonnyo om 🤏🤏", time: "14:30" },
+    ]
+  },
+  {
+    id: 2,
+    name: "Kang Wifi Indigo",
+    avatar: null,
+    initials: "KW",
+    color: "#5c3d99",
+    preview: "Wifi Gangguan om",
+    time: "12:13",
+    unread: 0,
+    online: true,
+    messages: [
+      { out: true, text: "Kang wifi kenapa ini lambat banget?", time: "12:10" },
+      { out: false, text: "Lagi ada gangguan om di area situ", time: "12:11" },
+      { out: false, text: "Wifi Gangguan om, tunggu bentar ya", time: "12:13" },
+    ]
+  },
+  {
+    id: 3,
+    name: "Kang Bangunan",
+    avatar: null,
+    initials: "KB",
+    color: "#c0392b",
+    preview: "Siap om laksanakan",
+    time: "10:20",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: true, text: "Kang bisa bantu pasang keramik minggu ini?", time: "10:15" },
+      { out: false, text: "Bisa om, berapa meter perseginya?", time: "10:17" },
+      { out: true, text: "Sekitar 20 m² kang", time: "10:18" },
+      { out: false, text: "Siap om laksanakan", time: "10:20" },
+    ]
+  },
+  {
+    id: 4,
+    name: "Kang Utang",
+    avatar: null,
+    initials: "KU",
+    color: "#d35400",
+    preview: "pinjem 100 bang 😀😀",
+    time: "Kemarin",
+    unread: 2,
+    online: true,
+    messages: [
+      { out: false, text: "Bang lagi ada ga?", time: "Kemarin, 19:00" },
+      { out: false, text: "pinjem 100 bang 😀😀", time: "Kemarin, 19:01" },
+    ]
+  },
+  {
+    id: 5,
+    name: "Masa Lalu",
+    avatar: null,
+    initials: "ML",
+    color: "#7f8c8d",
+    preview: "gk app, nanti aja ktemu",
+    time: "30 Apr",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: true, text: "Hai, lagi apa? mau ngobrol bentar", time: "30 Apr, 20:00" },
+      { out: false, text: "gk app, nanti aja ktemu", time: "30 Apr, 20:05" },
+    ]
+  },
+  {
+    id: 6,
+    name: "Mantan Temen",
+    avatar: null,
+    initials: "MT",
+    color: "#2980b9",
+    preview: "sedang mengetik...",
+    time: "29 Apr",
+    unread: 0,
+    typing: true,
+    online: true,
+    messages: [
+      { out: true, text: "Eh kapan ketemuan?", time: "29 Apr, 15:00" },
+    ]
+  },
+  {
+    id: 7,
+    name: "Pak RT",
+    avatar: null,
+    initials: "PR",
+    color: "#16a085",
+    preview: "wkwkwkwkw oke",
+    time: "20 Apr",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: false, text: "Jangan lupa iuran bulan ini ya", time: "20 Apr, 09:00" },
+      { out: true, text: "Siap pak, nanti saya transfer", time: "20 Apr, 09:05" },
+      { out: false, text: "wkwkwkwkw oke", time: "20 Apr, 09:06" },
+    ]
+  },
+  {
+    id: 8,
+    name: "Mantan Pak RT 10",
+    avatar: null,
+    initials: "MP",
+    color: "#8e44ad",
+    preview: "y",
+    time: "18 Apr",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: true, text: "Pak ada acara 17an tahun ini?", time: "18 Apr, 10:00" },
+      { out: false, text: "y", time: "18 Apr, 10:15" },
+    ]
+  },
+  {
+    id: 9,
+    name: "Ibu RT 23",
+    avatar: null,
+    initials: "IR",
+    color: "#e91e63",
+    preview: "kurang tau juga saya yaa",
+    time: "14 Apr",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: true, text: "Bu, kira-kira kapan pengumuman warga?", time: "14 Apr, 14:00" },
+      { out: false, text: "kurang tau juga saya yaa", time: "14 Apr, 14:10" },
+    ]
+  },
+  {
+    id: 10,
+    name: "Kang Pasir",
+    avatar: null,
+    initials: "KP",
+    color: "#f39c12",
+    preview: "pasir satu mobil om",
+    time: "12 Feb",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: true, text: "Kang bisa kirim pasir?", time: "12 Feb, 08:00" },
+      { out: false, text: "pasir satu mobil om", time: "12 Feb, 08:05" },
+    ]
+  },
+  {
+    id: 11,
+    name: "Marbot Masjid",
+    avatar: null,
+    initials: "MM",
+    color: "#27ae60",
+    preview: "jgn gitu lah broo",
+    time: "1 Jan",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: false, text: "jgn gitu lah broo", time: "1 Jan, 07:00" },
+    ]
+  },
+  {
+    id: 12,
+    name: "Kang Onar",
+    avatar: null,
+    initials: "KO",
+    color: "#c0392b",
+    preview: "ppp",
+    time: "12 Des",
+    unread: 0,
+    online: false,
+    messages: [
+      { out: false, text: "ppp", time: "12 Des, 23:00" },
+    ]
+  },
+];
+
+let activeId = null;
+
+function renderChatList(list) {
+  const container = document.getElementById('chatList');
+  container.innerHTML = '';
+  list.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'chat-item' + (activeId === c.id ? ' active' : '');
+    div.onclick = () => openChat(c.id);
+    div.innerHTML = `
+      <div class="avatar-placeholder" style="background:${c.color}">${c.initials}</div>
+      <div class="chat-info">
+        <div class="chat-name-row">
+          <span class="chat-name">${c.name}</span>
+          <span class="chat-time">${c.time}</span>
+        </div>
+        <div class="chat-preview">
+          <p>${c.typing ? '<i>sedang mengetik...</i>' : c.preview}</p>
+          ${c.unread ? `<span class="unread-badge">${c.unread}</span>` : ''}
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function filterChats(q) {
+  const filtered = contacts.filter(c => c.name.toLowerCase().includes(q.toLowerCase()));
+  renderChatList(filtered);
+}
+
+function openChat(id) {
+  activeId = id;
+  renderChatList(contacts);
+  const c = contacts.find(x => x.id === id);
+
+  const area = document.getElementById('chatArea');
+  area.innerHTML = `
+    <div class="chat-header">
+      <div class="chat-header-left">
+        <div class="avatar-placeholder" style="background:${c.color};width:40px;height:40px;font-size:16px">${c.initials}</div>
+        <div class="chat-header-info">
+          <h3>${c.name}</h3>
+          <p>${c.online ? 'online' : 'terakhir dilihat baru-baru ini'}</p>
+        </div>
+      </div>
+      <div class="header-icons">
+        <button class="icon-btn" title="Cari">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        </button>
+        <button class="icon-btn" title="Menu">
+          <svg viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="chat-messages" id="msgs">
+      <div class="date-divider"><span>HARI INI</span></div>
+      ${c.messages.map(m => `
+        <div class="bubble-wrap ${m.out ? 'out' : 'in'}">
+          <div class="bubble ${m.out ? 'out' : 'in'}">
+            <p>${m.text}</p>
+            <div class="bubble-meta">
+              <span class="bubble-time">${m.time}</span>
+              ${m.out ? '<span class="bubble-check">✓✓</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+      ${c.typing ? `
+        <div class="bubble-wrap in">
+          <div class="bubble in">
+            <div class="typing-indicator">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+    </div>
+    <div class="input-area">
+      <button class="emoji-btn" title="Emoji">
+        <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg>
+      </button>
+      <button class="attach-btn" title="Lampiran">
+        <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/></svg>
+      </button>
+      <textarea class="message-input" id="msgInput" placeholder="Tulis pesan" rows="1"
+        onkeydown="handleKey(event, ${id})"
+        oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      <button class="send-btn" onclick="sendMessage(${id})" title="Kirim">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  `;
+
+  scrollToBottom();
+}
+
+function scrollToBottom() {
+  const msgs = document.getElementById('msgs');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function handleKey(e, id) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage(id);
+  }
+}
+
+function sendMessage(id) {
+  const input = document.getElementById('msgInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const c = contacts.find(x => x.id === id);
+  const now = new Date();
+  const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+
+  c.messages.push({ out: true, text, time });
+  c.preview = text;
+  c.time = time;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  const msgs = document.getElementById('msgs');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble-wrap out';
+  bubble.innerHTML = `
+    <div class="bubble out">
+      <p>${text}</p>
+      <div class="bubble-meta">
+        <span class="bubble-time">${time}</span>
+        <span class="bubble-check">✓✓</span>
+      </div>
+    </div>
+  `;
+  msgs.appendChild(bubble);
+  scrollToBottom();
+  renderChatList(contacts);
+}
+
+renderChatList(contacts);
+</script>
+</body>
+</html>
